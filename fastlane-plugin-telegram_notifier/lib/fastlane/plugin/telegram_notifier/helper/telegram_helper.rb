@@ -19,6 +19,22 @@ module Fastlane
           text
         end
       end
+
+      def self.build_keyboard(buttons)
+        return nil if buttons.nil? || buttons.empty?
+
+        row = buttons.map do |button|
+          { text: button[:text] || button['text'], url: button[:url] || button['url'] }
+        end
+        { inline_keyboard: [row] }
+      end
+
+      def self.truncate(text, limit)
+        text = text.to_s
+        return text if text.length <= limit
+
+        text[0, limit - 1] + "…"
+      end
     end
   end
 end
