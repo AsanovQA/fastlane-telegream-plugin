@@ -1,0 +1,8 @@
+/.bundle/
+/vendor/bundle/
+/pkg/
+/spec/reports/
+/spec/examples.txt
+Gemfile.lock
+*.gem
+.DS_Store
