@@ -35,6 +35,20 @@ module Fastlane
 
         text[0, limit - 1] + "…"
       end
+
+      def self.ci_context
+        return nil unless ENV['GITLAB_CI'] || ENV['CI_PROJECT_PATH']
+
+        {
+          branch: ENV['CI_COMMIT_REF_NAME'],
+          commit_sha: ENV['CI_COMMIT_SHORT_SHA'],
+          commit_msg: ENV['CI_COMMIT_TITLE'],
+          pipeline_url: ENV['CI_PIPELINE_URL'],
+          job_url: ENV['CI_JOB_URL'],
+          project: ENV['CI_PROJECT_PATH'],
+          author: ENV['GITLAB_USER_NAME']
+        }
+      end
     end
   end
 end
