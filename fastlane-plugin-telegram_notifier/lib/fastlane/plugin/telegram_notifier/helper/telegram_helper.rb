@@ -36,6 +36,44 @@ module Fastlane
         text[0, limit - 1] + "…"
       end
 
+      API_BASE = 'https://api.telegram.org'.freeze
+
+      def self.send_message(token:, chat_id:, text:, parse_mode: 'HTML', buttons: [],
+                            silent: false, thread_id: nil, disable_preview: true)
+        body = {
+          chat_id: chat_id,
+          text: text,
+          parse_mode: parse_mode,
+          disable_notification: silent,
+          link_preview_options: { is_disabled: disable_preview }.to_json
+        }
+        body[:message_thread_id] = thread_id if thread_id
+        keyboard = build_keyboard(buttons)
+        body[:reply_markup] = keyboard.to_json if keyboard
+
+        request(token, 'sendMessage', body)
+      end
+
+      def self.request(token, api_method, body)
+        uri = URI("#{API_BASE}/bot#{token}/#{api_method}")
+        http = Net::HTTP.new(uri.host, uri.port)
+        http.use_ssl = true
+        http.open_timeout = 15
+        http.read_timeout = 30
+
+        req = Net::HTTP::Post.new(uri)
+        req.set_form_data(body)
+        parse_response(http.request(req).body)
+      end
+
+      def self.parse_response(raw)
+        data = JSON.parse(raw.to_s)
+        unless data['ok']
+          UI.user_error!("Telegram API error #{data['error_code']}: #{data['description']}")
+        end
+        data.dig('result', 'message_id')
+      end
+
       def self.ci_context
         return nil unless ENV['GITLAB_CI'] || ENV['CI_PROJECT_PATH']
 

@@ -81,4 +81,40 @@ describe Fastlane::Helper::TelegramHelper do
       )
     end
   end
+
+  describe '.send_message' do
+    let(:endpoint) { 'https://api.telegram.org/bot123:ABC/sendMessage' }
+
+    it 'posts text and returns the message_id' do
+      stub = stub_request(:post, endpoint)
+             .to_return(body: { ok: true, result: { message_id: 42 } }.to_json)
+
+      result = described_class.send_message(token: '123:ABC', chat_id: '99', text: 'hi')
+
+      expect(result).to eq(42)
+      expect(stub).to have_been_requested
+    end
+
+    it 'includes reply_markup when buttons are given' do
+      stub = stub_request(:post, endpoint)
+             .with { |req| req.body.include?('reply_markup') && req.body.include?('inline_keyboard') }
+             .to_return(body: { ok: true, result: { message_id: 1 } }.to_json)
+
+      described_class.send_message(
+        token: '123:ABC', chat_id: '99', text: 'hi',
+        buttons: [{ text: 'Pipeline', url: 'https://ci' }]
+      )
+
+      expect(stub).to have_been_requested
+    end
+
+    it 'raises a fastlane error when the API returns ok:false' do
+      stub_request(:post, endpoint)
+        .to_return(body: { ok: false, error_code: 400, description: 'Bad Request: chat not found' }.to_json)
+
+      expect do
+        described_class.send_message(token: '123:ABC', chat_id: '99', text: 'hi')
+      end.to raise_error(FastlaneCore::Interface::FastlaneError, /400.*chat not found/)
+    end
+  end
 end
