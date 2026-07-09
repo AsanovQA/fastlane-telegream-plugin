@@ -43,8 +43,7 @@ project's `Pluginfile`:
 ```ruby
 # fastlane/Pluginfile
 gem 'fastlane-plugin-telegram_notifier',
-    git: 'https://github.com/AsanovQA/fastlane-telegream-plugin',
-    glob: 'fastlane-plugin-telegram_notifier/*.gemspec'
+    git: 'https://github.com/AsanovQA/fastlane-telegream-plugin'
 ```
 
 then run `bundle install`.
@@ -254,7 +253,6 @@ logs as a file via `telegram_upload`.
 ## Development
 
 ```bash
-cd fastlane-plugin-telegram_notifier
 bundle install
 bundle exec rspec        # run the test suite
 ```
