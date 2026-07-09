@@ -15,7 +15,7 @@ module Fastlane
           chat_id: params[:chat_id],
           text: text,
           parse_mode: params[:parse_mode],
-          buttons: params[:buttons] || [],
+          buttons: params[:buttons],
           silent: params[:silent],
           thread_id: params[:thread_id],
           disable_preview: params[:disable_preview]

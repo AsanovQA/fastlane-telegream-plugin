@@ -57,6 +57,10 @@ telegram_build_status(
 )
 ```
 
+Options: `status` (required, `:success` or `:failure`), `title` (default `"Build"`),
+`text` (optional extra lines appended to the message), `file_path` (optional —
+attaches the artifact), `thread_id`, `fail_on_error` (default `true`).
+
 Renders an HTML message with a ✅/❌ header and pulls branch, commit, author,
 project, and Pipeline/Job buttons from GitLab CI env vars automatically.
 Success is sent silently; failure is sent with sound.

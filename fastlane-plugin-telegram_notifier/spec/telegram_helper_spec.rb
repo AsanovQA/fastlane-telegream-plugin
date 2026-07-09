@@ -51,6 +51,11 @@ describe Fastlane::Helper::TelegramHelper do
     it 'treats nil as empty string' do
       expect(described_class.truncate(nil, 5)).to eq('')
     end
+
+    it 'produces a string of exactly `limit` characters when input exceeds the limit' do
+      text = 'a' * 5000
+      expect(described_class.truncate(text, 4096).length).to eq(4096)
+    end
   end
 
   describe '.ci_context' do

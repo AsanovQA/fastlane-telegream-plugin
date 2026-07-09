@@ -51,4 +51,23 @@ describe Fastlane::Actions::TelegramBuildStatusAction do
 
     expect(stub).to have_been_requested
   end
+
+  context 'outside GitLab CI' do
+    it 'sends a plain message with no pipeline/job buttons' do
+      stub_const('ENV', {})
+
+      stub = stub_request(:post, endpoint)
+             .with do |req|
+               body = CGI.unescape(req.body)
+               body.include?('✅ <b>Local</b> — success') && !body.include?('reply_markup')
+             end
+             .to_return(body: { ok: true, result: { message_id: 5 } }.to_json)
+
+      expect do
+        run_with(token: '123:ABC', chat_id: '99', status: :success, title: 'Local')
+      end.not_to raise_error
+
+      expect(stub).to have_been_requested
+    end
+  end
 end

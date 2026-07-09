@@ -16,7 +16,7 @@ module Fastlane
           file_path: params[:file_path],
           caption: caption,
           parse_mode: params[:parse_mode],
-          buttons: params[:buttons] || [],
+          buttons: params[:buttons],
           silent: params[:silent],
           thread_id: params[:thread_id]
         )

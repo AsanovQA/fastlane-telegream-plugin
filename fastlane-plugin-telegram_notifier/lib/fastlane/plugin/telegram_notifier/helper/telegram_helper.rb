@@ -75,19 +75,24 @@ module Fastlane
         http.open_timeout = 15
         http.read_timeout = 60
 
-        form = [['chat_id', chat_id.to_s], [field, File.open(file_path)]]
-        if caption
-          form << ['caption', caption]
-          form << ['parse_mode', parse_mode]
-        end
-        form << ['disable_notification', silent.to_s]
-        form << ['message_thread_id', thread_id.to_s] if thread_id
-        keyboard = build_keyboard(buttons)
-        form << ['reply_markup', keyboard.to_json] if keyboard
+        file = File.open(file_path)
+        begin
+          form = [['chat_id', chat_id.to_s], [field, file]]
+          if caption
+            form << ['caption', caption]
+            form << ['parse_mode', parse_mode]
+          end
+          form << ['disable_notification', silent.to_s]
+          form << ['message_thread_id', thread_id.to_s] if thread_id
+          keyboard = build_keyboard(buttons)
+          form << ['reply_markup', keyboard.to_json] if keyboard
 
-        req = Net::HTTP::Post.new(uri)
-        req.set_form(form, 'multipart/form-data')
-        parse_response(http.request(req).body)
+          req = Net::HTTP::Post.new(uri)
+          req.set_form(form, 'multipart/form-data')
+          parse_response(http.request(req).body)
+        ensure
+          file.close
+        end
       end
 
       def self.parse_response(raw)
@@ -97,6 +102,7 @@ module Fastlane
         end
         data.dig('result', 'message_id')
       end
+      private_class_method :parse_response
 
       def self.ci_context
         return nil unless ENV['GITLAB_CI'] || ENV['CI_PROJECT_PATH']
