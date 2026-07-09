@@ -66,6 +66,30 @@ module Fastlane
         parse_response(http.request(req).body)
       end
 
+      def self.send_file(token:, chat_id:, method:, file_path:, caption: nil,
+                         parse_mode: 'HTML', buttons: [], silent: false, thread_id: nil)
+        field = method == 'sendPhoto' ? 'photo' : 'document'
+        uri = URI("#{API_BASE}/bot#{token}/#{method}")
+        http = Net::HTTP.new(uri.host, uri.port)
+        http.use_ssl = true
+        http.open_timeout = 15
+        http.read_timeout = 60
+
+        form = [['chat_id', chat_id.to_s], [field, File.open(file_path)]]
+        if caption
+          form << ['caption', caption]
+          form << ['parse_mode', parse_mode]
+        end
+        form << ['disable_notification', silent.to_s]
+        form << ['message_thread_id', thread_id.to_s] if thread_id
+        keyboard = build_keyboard(buttons)
+        form << ['reply_markup', keyboard.to_json] if keyboard
+
+        req = Net::HTTP::Post.new(uri)
+        req.set_form(form, 'multipart/form-data')
+        parse_response(http.request(req).body)
+      end
+
       def self.parse_response(raw)
         data = JSON.parse(raw.to_s)
         unless data['ok']

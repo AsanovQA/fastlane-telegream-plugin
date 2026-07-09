@@ -1,4 +1,5 @@
 require 'spec_helper'
+require 'tmpdir'
 
 describe Fastlane::Helper::TelegramHelper do
   describe '.escape' do
@@ -115,6 +116,29 @@ describe Fastlane::Helper::TelegramHelper do
       expect do
         described_class.send_message(token: '123:ABC', chat_id: '99', text: 'hi')
       end.to raise_error(FastlaneCore::Interface::FastlaneError, /400.*chat not found/)
+    end
+  end
+
+  describe '.send_file' do
+    let(:endpoint) { 'https://api.telegram.org/bot123:ABC/sendDocument' }
+    let(:tmp) do
+      path = File.join(Dir.tmpdir, 'artifact.txt')
+      File.write(path, 'build output')
+      path
+    end
+
+    it 'uploads a document via multipart and returns the message_id' do
+      stub = stub_request(:post, endpoint)
+             .with(headers: { 'Content-Type' => %r{multipart/form-data} })
+             .to_return(body: { ok: true, result: { message_id: 7 } }.to_json)
+
+      result = described_class.send_file(
+        token: '123:ABC', chat_id: '99', method: 'sendDocument',
+        file_path: tmp, caption: 'done'
+      )
+
+      expect(result).to eq(7)
+      expect(stub).to have_been_requested
     end
   end
 end
